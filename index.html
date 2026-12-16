@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <title>米国株 AI対抗戦</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AIFnZH2Sf3vwttvUKUl0L5XTGok9maCMxhlUsUj6GYM='; style-src 'unsafe-inline'; connect-src https://api.github.com; img-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-yWvJ8x4xYLNyMivEw2EsbwISzMCveaoa8GQJj2hNJc4='; style-src 'unsafe-inline'; connect-src https://api.github.com; img-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="AI対抗戦">
@@ -52,6 +52,12 @@ summary{cursor:pointer;min-height:44px;line-height:44px;font-size:15px}
 .scroll{overflow:auto;max-height:340px}.scroll th,.scroll td{white-space:nowrap;padding-inline:8px;font-size:13px}
 .meter{position:relative;height:10px;border-radius:5px;background:var(--line);margin:8px 0 10px}.meter i{position:absolute;inset:0 auto 0 0;border-radius:5px}
 .meter u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--card);border-radius:10px;padding:4px;margin:16px 0}
+nav a{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:7px;color:var(--ink);text-decoration:none;font-weight:600}nav a[aria-current]{background:var(--ink);color:var(--bg)}
+a:focus-visible{outline:2px solid var(--s0);outline-offset:2px}
+.symbol{color:inherit;font-weight:700;text-underline-offset:3px;display:inline-block;padding:4px 0}
+.three{grid-template-columns:repeat(auto-fit,minmax(76px,1fr));margin:8px 0}.gap{margin-top:12px;display:block}
+blockquote{margin:0 0 8px;padding-left:12px;border-left:2px solid var(--line);font-size:14px;color:var(--sub)}
 footer{padding:8px 0 40px}
 header{padding-top:max(20px,env(safe-area-inset-top))}
 .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}.bar small{flex:1}#tools{padding-bottom:40px}footer{padding-bottom:8px}
@@ -86,33 +92,40 @@ const key=n=>{const k=el('span','key');if(COLOR[n])k.style.background=COLOR[n];r
 const section=(title,...kids)=>el('section','',el('h2','',title),...kids);
 const fold=(title,...kids)=>el('details','',el('summary','',title),...kids);
 const main=$('main');
+const dollar=v=>v==null?'不明':'$'+v.toFixed(2);
+const link=s=>{const a=el('a','symbol',s);a.href='#stock/'+encodeURIComponent(s);return a};
 
 const trouble=()=>{if(D.trouble.length)main.append(section('最近の問題',el('ul','',...D.trouble.map(t=>el('li','',el('small','',t.at),el('div','',t.text))))))};
 
-const chart=()=>{
- const NS='http://www.w3.org/2000/svg',box=el('div','plot'),tip=el('div','tip'),svg=document.createElementNS(NS,'svg'),N=D.days.length;
+// marks：売買した日の印。zero：0を基準にした増減のグラフか、値そのもののグラフか
+const chart=(days,lines,{zero=true,marks=[],format=v=>signed(v),tick=v=>+v.toFixed(2)+'%',label=''}={})=>{
+ const NS='http://www.w3.org/2000/svg',box=el('div','plot'),tip=el('div','tip'),svg=document.createElementNS(NS,'svg'),N=days.length;
+ const SHOWN=Object.keys(lines),color=n=>COLOR[n]||'var(--s0)',last=n=>lines[n].findLastIndex(v=>v!=null);
  tip.hidden=true;box.append(svg,tip);
  svg.setAttribute('tabindex','0');svg.setAttribute('role','img');
- svg.setAttribute('aria-label','開始からの増減の推移。'+SHOWN.map(n=>n+signed(D.lines[n].at(-1))).join('、'));
+ svg.setAttribute('aria-label',label+SHOWN.map(n=>n+format(lines[n][last(n)])).join('、'));
  const add=(n,a,t)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;svg.append(e)};
  const short=d=>d==='開始'?d:+d.slice(5,7)+'/'+ +d.slice(8);
  const H=270,L=48,R=12,T=10,B=26;let at=null;
  const draw=()=>{
   const W=svg.clientWidth;if(!W)return;svg.replaceChildren();
-  const all=SHOWN.flatMap(n=>D.lines[n]);let lo=Math.min(0,...all),hi=Math.max(0,...all);
-  const raw=Math.max(hi-lo,.4)/4,p=10**Math.floor(Math.log10(raw)),step=[1,2,5,10].find(s=>s*p>=raw*.999)*p;
+  const all=SHOWN.flatMap(n=>lines[n]).filter(v=>v!=null).concat(zero?[0]:[]);let lo=Math.min(...all),hi=Math.max(...all);
+  const raw=Math.max(hi-lo,zero?.4:hi*.01)/4,p=10**Math.floor(Math.log10(raw)),step=[1,2,5,10].find(s=>s*p>=raw*.999)*p;
   lo=Math.floor(lo/step)*step;hi=Math.ceil(hi/step)*step;if(hi-lo<step)hi=lo+step;
   const Y=v=>T+(hi-v)/(hi-lo)*(H-T-B),X=i=>L+i/(N-1)*(W-L-R);
-  for(let k=0;lo+k*step<=hi+step/9;k++){const v=lo+k*step,z=Math.abs(v)<step/9;
+  for(let k=0;lo+k*step<=hi+step/9;k++){const v=lo+k*step,z=zero&&Math.abs(v)<step/9;
    add('line',{x1:L,x2:W-R,y1:Y(v),y2:Y(v),stroke:z?'var(--axis)':'var(--line)'});
-   add('text',{x:L-6,y:Y(v)+4,'text-anchor':'end'},(z?0:+v.toFixed(2))+'%')}
-  for(const i of new Set([0,N>4?Math.round((N-1)/2):0,N-1]))add('text',{x:X(i),y:H-6,'text-anchor':i===0?'start':i===N-1?'end':'middle'},short(D.days[i]));
-  for(const n of [...SHOWN].reverse()){
-   add('path',{d:D.lines[n].map((v,i)=>(i?'L':'M')+X(i)+' '+Y(v)).join(''),fill:'none',stroke:COLOR[n],'stroke-width':2,'stroke-linejoin':'round','stroke-linecap':'round'});
-   add('circle',{cx:X(N-1),cy:Y(D.lines[n][N-1]),r:4.5,fill:COLOR[n],stroke:'var(--card)','stroke-width':2})}
+   add('text',{x:L-6,y:Y(v)+4,'text-anchor':'end'},tick(z?0:v))}
+  for(const i of new Set([0,N>4?Math.round((N-1)/2):0,N-1]))add('text',{x:X(i),y:H-6,'text-anchor':i===0?'start':i===N-1?'end':'middle'},short(days[i]));
+  for(const n of [...SHOWN].reverse()){let pen=false;const e=last(n);
+   add('path',{d:lines[n].map((v,i)=>{if(v==null){pen=false;return ''}const c=(pen?'L':'M')+X(i)+' '+Y(v);pen=true;return c}).join(''),fill:'none',stroke:color(n),'stroke-width':2,'stroke-linejoin':'round','stroke-linecap':'round'});
+   add('circle',{cx:X(e),cy:Y(lines[n][e]),r:4.5,fill:color(n),stroke:'var(--card)','stroke-width':2})}
+  for(const m of marks){const v=lines[SHOWN[0]][m.i];if(v==null)continue;const x=X(m.i),y=Y(v),s=m.side==='買い'?1:-1;
+   add('path',{d:`M${x} ${y+s*6}l7 ${s*12}h-14z`,fill:'var(--ink)',stroke:'var(--card)','stroke-width':2})}
   tip.hidden=at==null;if(at==null)return;
   add('line',{x1:X(at),x2:X(at),y1:T,y2:H-B,stroke:'var(--sub)'});
-  tip.replaceChildren(el('div','sub',D.days[at]),...[...SHOWN].sort((a,b)=>D.lines[b][at]-D.lines[a][at]).map(n=>el('div','',key(n),el('b','',signed(D.lines[n][at])),' '+n)));
+  tip.replaceChildren(el('div','sub',days[at]),...[...SHOWN].sort((a,b)=>lines[b][at]-lines[a][at]).map(n=>el('div','',SHOWN.length>1?key(n):null,el('b','',format(lines[n][at])),SHOWN.length>1?' '+n:'')),
+   ...marks.filter(m=>m.i===at).map(m=>el('div','',m.player+'が'+m.side)));
   const w=tip.offsetWidth;tip.style.left=Math.max(0,X(at)>W/2?X(at)-w-12:Math.min(X(at)+12,W-w))+'px'};
  const pick=e=>{const r=svg.getBoundingClientRect();at=Math.max(0,Math.min(N-1,Math.round((e.clientX-r.left-L)/(r.width-L-R)*(N-1))));draw()};
  const clear=()=>{at=null;draw()};
@@ -125,7 +138,7 @@ const table=(heads,rows)=>{const h=el('tr');heads.forEach(x=>h.append(el('th',''
 const fact=(t,v)=>el('div','',el('dt','',t),el('dd','',v));
 
 const holding=h=>el('li','',
- el('div','row',el('div','',el('strong','',h.symbol),' ',el('small','',h.name)),el('span','',yen(h.value))),
+ el('div','row',el('div','',link(h.symbol),' ',el('small','',h.name)),el('span','',yen(h.value))),
  el('div','row sub',el('span','',h.share==null?'最新の株価がありません':'資産の'+h.share+'%'),el('span',tone(h.gain),h.gain==null?'':signed(h.gain,'%',1))),
  h.plan?fold('買った理由と売る条件',el('p','',h.plan.reason),el('p','sub','買った日 '+h.plan.day+'、予定 '+h.plan.period+'、期待する利益 '+h.plan.expect+'%、自信 '+h.plan.confidence+'%'),el('p','','売る条件：'+h.plan.sell),el('p','','間違いと認める条件：'+h.plan.wrong)):null);
 
@@ -144,18 +157,18 @@ const player=p=>{
   p.checks.length?el('ul','',...p.checks.map(c=>el('li','',el('div','',el('span',c.ok?'up':'down',c.ok?'✓ 達成 ':'✕ 未達 '),c.name),el('small','',c.detail)))):null,
   el('dl','facts',fact('最大の下落率',p.drawdown.toFixed(2)+'%'),fact('売買コスト',yen(p.fees)),fact('税引き後の参考値',yen(p.tax)),fact('API費用込みの損益',(p.net>0?'+':'')+yen(p.net))))};
 
-const trade=h=>el('li','',el('div','row',el('strong','',h.symbol+' '+h.side),el('span',h.result==='約定'?'':'warn',h.result)),el('div','',h.text),el('small','',h.at+'　'+h.player));
+const trade=h=>el('li','',el('div','row',el('div','',link(h.symbol),' '+h.side),el('span',h.result==='約定'?'':'warn',h.result)),el('div','',h.text),el('small','',h.at+'　'+h.player));
 
 const meter=(v,max,color,mark)=>{const m=el('div','meter'),i=el('i'),u=el('u');i.style.width=Math.max(0,Math.min(100,v/max*100))+'%';i.style.background=color;u.style.left=mark/max*100+'%';m.append(i,u);return m};
 
 if(D.sample)$('flags').append(el('p','flag','見本：架空の会社と数字です'));
 if(D.stopped)$('flags').append(el('p','flag','緊急停止中：すべての売買を止めています'));
 $('meta').append(el('span','',D.season),el('span','','最終実行 '+D.updated),el('span','','仮想のお金による検証で、実際の売買はしていません'));
-if(D.ready){
- $('title').textContent=D.title;$('note').textContent=D.note;
+const results=()=>{
+ heading(D.title,D.note);
  const names=Object.keys(D.lines);
  main.append(
-  section('開始からの増減',el('div','legend',...SHOWN.map(n=>el('span','',key(n),n))),chart(),
+  section('開始からの増減',el('div','legend',...SHOWN.map(n=>el('span','',key(n),n))),chart(D.days,Object.fromEntries(SHOWN.map(n=>[n,D.lines[n]])),{label:'開始からの増減の推移。'}),
    fold('日ごとの数字を表で見る',el('div','scroll',table(['日付',...names],D.days.map((d,i)=>el('tr','',el('td','',d),...names.map(n=>el('td','',signed(D.lines[n][i]))))).reverse())))),
   section('順位',table(['選手','円','増減','平均比'],D.ranking.map((r,i)=>el('tr',r.name.endsWith('Claude')?'me':'',el('td','',i+1+'. ',key(r.name),r.name),el('td','',r.yen.toLocaleString('ja-JP')),el('td',tone(r.pct),signed(r.pct)),el('td','',r.name==='市場平均'?'–':signed(r.diff,''))))),
    el('small','','平均比は、市場平均との差（ポイント）です。円は開始時の為替で換算しています。ランダムは、同じ時期と割合で、銘柄だけをくじで選んだ選手たちの中央の成績です。')),
@@ -167,10 +180,71 @@ if(D.ready){
   el('small','',yen(c.stop_buy)+'（縦線）で新しく買う判断を止め、'+yen(c.limit)+'でClaudeの呼び出しを止めます。')));
  if(g)two.append(section(g.year+'年の挑戦目標（参考）',...Object.entries(g.now).map(([n,v])=>el('div','',el('div','row',el('span','',key(n),n),el('strong','',signed(v))),meter(v,g.full,COLOR[n],g.half))),
   el('small','','縦線が半年の目標 +'+g.half+'%、右端が1年の目標 +'+g.full+'%です。合否とは別で、Claudeには伝えていません。')));
- main.append(two);
-}
-trouble();
-main.append(el('footer','sub','本人だけが見るための画面です。株価データは再配布できないため、ほかの人に送らないでください。'));
+ main.append(two);trouble()};
+
+// ---- 振り返り ----
+const rate=(n,all)=>all?n+'/'+all+'（'+Math.round(n/all*100)+'%）':'–';
+const compare=(...pairs)=>el('dl','facts three',...pairs.map(([t,v,c])=>{const f=fact(t,v);if(c)f.lastChild.className=c;return f}));
+const round=r=>{const done=r.state==='売却済み';return el('li','',
+ el('div','row',el('div','',link(r.symbol),' ',el('small','',r.name)),done?el('span',r.gain>=r.expect?'up':'down',r.gain>=r.expect?'✓ 予想に届いた':'✕ 予想に届かず'):el('span','sub','保有中')),
+ el('small','',r.player+'　'+r.bought+' 〜 '+(r.sold||'')+(r.partly?'　一部は売却済み':'')+(r.buys>1?'　'+r.buys+'回に分けて購入':'')),
+ compare(['予想',signed(r.expect,'%',1)],[done?'結果':'ここまで',signed(r.gain,'%',1),tone(r.gain)],['市場平均',signed(r.market,'%',1)]),
+ fold('買った理由'+(r.why?'と売った理由':''),el('p','',r.reason),el('p','sub','予定 '+r.period+'、自信 '+r.confidence+'%'),el('p','','売る条件：'+r.sell),el('p','','間違いと認める条件：'+r.wrong),r.why?el('p','','売った理由：'+r.why):null))};
+const missed=r=>el('li','',el('div','row',link(r.symbol),el('span','warn',r.result)),el('div','',r.text),
+ compare(['その後の値動き',signed(r.gain,'%',1),tone(r.gain)],['市場平均',signed(r.market,'%',1)]),el('small','',r.day+'　'+r.player));
+const review=()=>{
+ heading('判断の振り返り','買ったときの予想と、その後の結果を比べます。');
+ const S=D.scores,row=(t,f)=>el('tr','',el('td','',t),...S.map(s=>el('td','',f(s))));
+ main.append(section('予想はどれだけ当たったか',table(['',...S.map(s=>s.player.replace('Claude',''))],[
+   row('売り終わった取引',s=>s.done+'件'),row('利益が出た',s=>rate(s.won,s.done)),row('予想した利益に届いた',s=>rate(s.reached,s.done)),
+   row('市場平均に勝った',s=>rate(s.beat,s.compared)),row('買うときの自信（平均）',s=>s.confidence==null?'–':s.confidence+'%'),row('保有中',s=>s.open+'件')]),
+  S.some(s=>s.few)?el('p','sub gap','売り終わった取引が20件に届くまでは、実力か運かを判断できません。'):null));
+ main.append(section('取引ごとの予想と結果',...more(D.rounds,round,'まだ株を買っていません。',10),el('small','','損益は売買コスト込み、配当は含みません。市場平均は、同じ期間の値動きです。保有中のものは途中の値です。')));
+ main.append(section('買わなかった注文のその後',...more(D.passed_up,missed,'取り消しや却下になった買い注文はありません。',5),
+  el('small','','点検や規則で止めた買い注文です。その後に市場平均より下がっていれば、止めたことが役に立ちました。')))};
+
+// ---- 銘柄 ----
+const more=(items,make,none,count)=>items.length?[el('ul','',...items.slice(0,count).map(make)),items.length>count?fold('残りの'+(items.length-count)+'件を見る',el('ul','',...items.slice(count).map(make))):null]:[el('p','sub',none)];
+const short=p=>p.replace('Claude','');
+const stocks=()=>{
+ heading('銘柄','名前を押すと、値動き、調査の報告、点検の指摘、売買の記録を見られます。');
+ const row=s=>el('li','',el('div','row',el('div','',link(s.symbol),' ',el('small','',s.name)),el('span',tone(s.month),s.month==null?'':signed(s.month,'%',1))),
+  el('small','',[s.sector,...s.holders.map(h=>short(h)+'が保有')].filter(Boolean).join('　')));
+ const held=D.symbols.filter(s=>s.holders.length),tried=D.symbols.filter(s=>!s.holders.length&&s.events.length),rest=D.symbols.filter(s=>!s.holders.length&&!s.events.length);
+ main.append(section('保有中',...more(held,row,'持っている株はありません。',50)));
+ if(tried.length)main.append(section('売買したか、買おうとした株',...more(tried,row,'',50)));
+ if(rest.length)main.append(section('今日の候補',...more(rest,row,'',50)));
+ main.append(el('p','sub','右の数字は、約1か月の値動きです。候補は、決算の数字と値動きの計算だけで選んでいます。実際の売買をすすめるものではありません。'))};
+const event=e=>el('li','',el('div','row',el('strong','',e.side+(e.price?'　'+dollar(e.price):'')),el('span',e.result==='約定'?'':'warn',e.result)),el('div','',e.text),el('small','',e.day+'　'+e.player));
+const stock=name=>{
+ const s=D.symbols.find(s=>s.symbol===name);
+ if(!s){heading(name,'この銘柄の記録はありません。');return}
+ heading(s.symbol,[s.name,s.sector,...s.holders.map(h=>short(h)+'が保有')].filter(Boolean).join('　'));
+ const marks=s.events.filter(e=>e.price).map(e=>({i:D.chart_days.indexOf(e.us),side:e.side,player:e.player})).filter(m=>m.i>=0);
+ const drawn=s.closes&&s.closes.filter(v=>v!=null).length>1;
+ main.append(section('値動き',drawn?chart(D.chart_days,{[s.symbol]:s.closes},{zero:false,marks,format:dollar,tick:v=>'$'+ +v.toFixed(2),label:'終値の推移。'}):el('p','sub','まだ値動きの記録がありません。'),
+  drawn?el('small','',(marks.length?'▲が買い、▼が売りです。':'')+'配当と分割を調整した終値（ドル）です。'):null));
+ const mine=D.rounds.filter(r=>r.symbol===name);
+ if(mine.length)main.append(section('予想と結果',el('ul','',...mine.map(round))));
+ main.append(section('売買の記録',...more(s.events,event,'売買も、買おうとしたこともありません。',8)));
+ const p=s.report;
+ main.append(section('調査の報告',p?el('p','sub',p.day+' に調査'):el('p','sub','まだ調査していません。'),
+  p&&p.claims.length?el('ul','',...p.claims.map(c=>el('li','',el('div','',c.text),fold('根拠にした原文',...c.quotes.map(q=>el('blockquote','',q)))))):null,
+  p&&!p.claims.length?el('p','warn','⚠ 点検に合格しなかったため、新しく買う対象から外しています。'):null,
+  p&&p.issues.length?el('ul','',...p.issues.map(i=>el('li','',i))):null));
+ main.append(section('点検で見つかった問題',...more(s.findings,f=>el('li','',el('div','row',el('strong','',f.pattern),el('span','sub',f.outcome)),el('div','',f.reason),f.original?fold('元の文',el('p','',f.original)):null,el('small','',f.day+'　'+({'照合':'プログラムの照合','1次':'報告の点検','2次':'買う直前の点検'}[f.stage]||f.stage))),'指摘はありません。',5)));
+ if(s.metrics.length)main.append(section('決算の数字',el('dl','facts',...s.metrics.map(([k,v])=>fact(k,signed(v,'%',1)))),el('small','gap','候補を選ぶ計算に使った値です。')))};
+
+// ---- 切り替え ----
+const heading=(title,note)=>{$('title').textContent=title;$('note').textContent=note};
+const TABS=[['results','成績'],['review','振り返り'],['stocks','銘柄']];
+const open=()=>{
+ const [view,name]=location.hash.slice(1).split('/'),now=view==='stock'?'stocks':TABS.some(t=>t[0]===view)?view:'results';
+ main.replaceChildren(el('nav','',...TABS.map(([id,t])=>{const a=el('a','',t);a.href='#'+id;if(id===now)a.setAttribute('aria-current','page');return a})));
+ if(view==='stock')stock(decodeURIComponent(name||''));else({results,review,stocks})[now]();
+ main.append(el('footer','sub','本人だけが見るための画面です。株価データは再配布できないため、ほかの人に送らないでください。'))};
+if(D.ready){open();onhashchange=()=>{open();scrollTo(0,0)}}
+else{trouble();main.append(el('footer','sub','本人だけが見るための画面です。'))}
 }
 const STORE='ai-trade-view',$id=id=>document.getElementById(id);
 const read=()=>{try{return JSON.parse(localStorage.getItem(STORE))||{}}catch{return {}}};
@@ -189,8 +263,8 @@ const load=async(repo,token)=>{
  const page=new DOMParser().parseFromString(await get(repo,token,folder+'/page.html'),'text/html');
  return JSON.parse(page.getElementById('data').textContent)};
 const blank={title:$id('title').textContent,note:$id('note').textContent};
-const show=data=>{for(const id of ['flags','meta','main'])$id(id).replaceChildren();for(const id in blank)$id(id).textContent=blank[id];
- const open=scrollY;render(data);scrollTo(0,open)};
+const show=data=>{const open=scrollY;for(const id of ['flags','meta','main'])$id(id).replaceChildren();for(const id in blank)$id(id).textContent=blank[id];
+ render(data);scrollTo(0,open)};
 // 平日は1時間ごとに動く。火〜土（日本時間）に20時間以上止まっていたら知らせる
 const late=data=>{const m=/(\d+)\/(\d+)\/(\d+) (\d+):(\d+)/.exec(data.updated);if(!m)return false;
  const at=Date.UTC(+m[1],m[2]-1,+m[3],m[4]-9,+m[5]),day=new Date(Date.now()+9*36e5).getUTCDay();return Date.now()-at>20*36e5&&day>=2};
