@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>米国株 AI対抗戦</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AIFnZH2Sf3vwttvUKUl0L5XTGok9maCMxhlUsUj6GYM='; style-src 'unsafe-inline'; connect-src https://api.github.com; img-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="AI対抗戦">
+<meta name="theme-color" content="#ffe9df" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#16110e" media="(prefers-color-scheme:dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffe9df,#16110e);--card:light-dark(#fff,#191919);--ink:light-dark(#1a1817,#efefef);--sub:light-dark(#5f5a57,#a8a29e);
+--line:light-dark(#e9dfd9,#34302d);--axis:light-dark(#b9b0aa,#57514d);
+--s0:light-dark(#257de0,#338ced);--s1:light-dark(#f47230,#e76624);--s2:light-dark(#00b894,#00a888);--s3:light-dark(#f2a600,#d28e05);
+--up:light-dark(#006c10,#53c556);--down:light-dark(#b3261e,#f2827f);--warn:light-dark(#8a5a00,#fbb315)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Hiragino Sans","Yu Gothic UI","Noto Sans JP",sans-serif;overflow-wrap:anywhere}
+main,header{max-width:1080px;margin:auto;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+header{padding-top:20px}
+h1{font-size:clamp(26px,6.4vw,42px);line-height:1.25;margin:10px 0 8px;font-weight:800;text-wrap:balance;word-break:auto-phrase}
+h2{font-size:20px;line-height:1.35;margin:0 0 12px}h3{font-size:16px;margin:20px 0 6px}
+p{margin:0 0 8px}small,.sub{color:var(--sub);font-size:14px}
+.meta{display:flex;flex-wrap:wrap;gap:2px 16px}
+.flag{background:var(--ink);color:var(--bg);padding:8px 12px;border-radius:6px;margin:0 0 12px;font-weight:600}
+section{background:var(--card);border-radius:10px;padding:18px 16px;margin:16px 0}
+.two{display:grid;gap:16px;margin:16px 0}.two section{margin:0}
+@media(min-width:820px){.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}section{padding:24px}}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:9px 4px;border-bottom:1px solid var(--line);text-align:right;font-size:15px}
+th{font-size:13px;color:var(--sub);font-weight:500}th:first-child,td:first-child{text-align:left}tr:last-child td{border-bottom:0}td:not(:first-child),th{white-space:nowrap}td:first-child{word-break:keep-all}
+@media(max-width:480px){td{font-size:14px;padding-inline:3px}td .key{width:10px;margin-right:4px}}
+.me td{font-weight:700}
+.key{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:7px;vertical-align:middle;background:var(--axis)}
+.up{color:var(--up)}.down{color:var(--down)}.warn{color:var(--warn)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;margin-bottom:8px}
+.plot{position:relative}.plot svg{display:block;width:100%;height:270px;touch-action:pan-y}.plot svg:focus-visible,summary:focus-visible{outline:2px solid var(--s0)}
+.plot text{fill:var(--sub);font-size:13px}
+.tip{position:absolute;top:4px;pointer-events:none;background:var(--card);border:1px solid var(--axis);border-radius:6px;padding:8px 10px;font-size:13px;line-height:1.55;white-space:nowrap}
+.tip b{display:inline-block;min-width:62px;font-variant-numeric:tabular-nums}
+.big{font-size:32px;font-weight:700;line-height:1.2;margin-bottom:6px}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 16px;margin:14px 0 0}.facts dt{font-size:13px;color:var(--sub)}.facts dd{margin:0;font-weight:600}
+ul{list-style:none;margin:0;padding:0}li{padding:10px 0;border-bottom:1px solid var(--line)}li:last-child{border:0}
+.row{display:flex;justify-content:space-between;gap:12px;align-items:baseline}.row>:last-child{flex:none;text-align:right}
+summary{cursor:pointer;min-height:44px;line-height:44px;font-size:15px}
+.scroll{overflow:auto;max-height:340px}.scroll th,.scroll td{white-space:nowrap;padding-inline:8px;font-size:13px}
+.meter{position:relative;height:10px;border-radius:5px;background:var(--line);margin:8px 0 10px}.meter i{position:absolute;inset:0 auto 0 0;border-radius:5px}
+.meter u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
+footer{padding:8px 0 40px}
+header{padding-top:max(20px,env(safe-area-inset-top))}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}.bar small{flex:1}#tools{padding-bottom:40px}footer{padding-bottom:8px}
+button,.button{font-family:inherit;font-size:15px;font-weight:600;line-height:1.2;min-height:44px;padding:0 16px;border:1px solid var(--axis);border-radius:8px;background:var(--card);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;text-decoration:none}
+button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}button:disabled{opacity:.6;cursor:default}
+button:focus-visible,.button:focus-visible,input:focus-visible{outline:2px solid var(--s0);outline-offset:2px}
+label{display:block;font-weight:600;margin:14px 0 4px}input{width:100%;min-height:44px;padding:8px 12px;font-family:inherit;font-size:16px;border:1px solid var(--axis);border-radius:8px;background:var(--bg);color:var(--ink)}
+form p.warn{margin:12px 0}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><div class="bar" id="bar" hidden><small id="state" role="status"></small><button id="reload" type="button">更新</button></div><div id="flags"></div><div class="meta sub" id="meta"></div><h1 id="title">まだ終値の記録がありません</h1><p id="note">最初の取引日が終わると、ここに成績が出ます。</p></header>
+<main id="main"></main>
+<main id="tools" hidden><div class="bar"><a class="button" id="stop" target="_blank" rel="noopener noreferrer">緊急停止・再開</a><button id="forget" type="button">この端末の鍵を消す</button></div></main>
+<main id="setup" hidden><section><h2>最初の設定</h2>
+<p>成績は、あなたの非公開の保管場所から読みます。読み取り専用の鍵を1回だけ入れてください。鍵はこの端末の中にだけ保存し、GitHub以外には送りません。</p>
+<form id="form"><label for="repo">保管場所の名前</label><input id="repo" autocomplete="off" autocapitalize="none" spellcheck="false" required>
+<label for="token">読み取り専用の鍵（github_pat_ で始まる文字）</label><input id="token" type="password" autocomplete="off" required>
+<p class="warn" id="problem" role="alert"></p><button class="primary" id="save" type="submit">保存して開く</button></form></section></main>
+<script>
+function render(D){
+const $=id=>document.getElementById(id);
+// 記録の文章は必ず文字として入れ、HTMLとして解釈させない
+const el=(tag,cls,...kids)=>{const e=document.createElement(tag);if(cls)e.className=cls;for(const k of kids)if(k!=null&&k!=='')e.append(k);return e};
+const yen=v=>v==null?'不明':(v<0?'−':'')+Math.abs(Math.round(v)).toLocaleString('ja-JP')+'円';
+const signed=(v,u='%',d=2)=>v==null?'不明':(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(d)+u;
+const tone=v=>v>0?'up':v<0?'down':'';
+const COLOR={'慎重派Claude':'var(--s0)','攻め派Claude':'var(--s1)','市場平均':'var(--s2)','均等買い':'var(--s3)'};
+const SHOWN=Object.keys(COLOR);
+const key=n=>{const k=el('span','key');if(COLOR[n])k.style.background=COLOR[n];return k};
+const section=(title,...kids)=>el('section','',el('h2','',title),...kids);
+const fold=(title,...kids)=>el('details','',el('summary','',title),...kids);
+const main=$('main');
+
+const trouble=()=>{if(D.trouble.length)main.append(section('最近の問題',el('ul','',...D.trouble.map(t=>el('li','',el('small','',t.at),el('div','',t.text))))))};
+
+const chart=()=>{
+ const NS='http://www.w3.org/2000/svg',box=el('div','plot'),tip=el('div','tip'),svg=document.createElementNS(NS,'svg'),N=D.days.length;
+ tip.hidden=true;box.append(svg,tip);
+ svg.setAttribute('tabindex','0');svg.setAttribute('role','img');
+ svg.setAttribute('aria-label','開始からの増減の推移。'+SHOWN.map(n=>n+signed(D.lines[n].at(-1))).join('、'));
+ const add=(n,a,t)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;svg.append(e)};
+ const short=d=>d==='開始'?d:+d.slice(5,7)+'/'+ +d.slice(8);
+ const H=270,L=48,R=12,T=10,B=26;let at=null;
+ const draw=()=>{
+  const W=svg.clientWidth;if(!W)return;svg.replaceChildren();
+  const all=SHOWN.flatMap(n=>D.lines[n]);let lo=Math.min(0,...all),hi=Math.max(0,...all);
+  const raw=Math.max(hi-lo,.4)/4,p=10**Math.floor(Math.log10(raw)),step=[1,2,5,10].find(s=>s*p>=raw*.999)*p;
+  lo=Math.floor(lo/step)*step;hi=Math.ceil(hi/step)*step;if(hi-lo<step)hi=lo+step;
+  const Y=v=>T+(hi-v)/(hi-lo)*(H-T-B),X=i=>L+i/(N-1)*(W-L-R);
+  for(let k=0;lo+k*step<=hi+step/9;k++){const v=lo+k*step,z=Math.abs(v)<step/9;
+   add('line',{x1:L,x2:W-R,y1:Y(v),y2:Y(v),stroke:z?'var(--axis)':'var(--line)'});
+   add('text',{x:L-6,y:Y(v)+4,'text-anchor':'end'},(z?0:+v.toFixed(2))+'%')}
+  for(const i of new Set([0,N>4?Math.round((N-1)/2):0,N-1]))add('text',{x:X(i),y:H-6,'text-anchor':i===0?'start':i===N-1?'end':'middle'},short(D.days[i]));
+  for(const n of [...SHOWN].reverse()){
+   add('path',{d:D.lines[n].map((v,i)=>(i?'L':'M')+X(i)+' '+Y(v)).join(''),fill:'none',stroke:COLOR[n],'stroke-width':2,'stroke-linejoin':'round','stroke-linecap':'round'});
+   add('circle',{cx:X(N-1),cy:Y(D.lines[n][N-1]),r:4.5,fill:COLOR[n],stroke:'var(--card)','stroke-width':2})}
+  tip.hidden=at==null;if(at==null)return;
+  add('line',{x1:X(at),x2:X(at),y1:T,y2:H-B,stroke:'var(--sub)'});
+  tip.replaceChildren(el('div','sub',D.days[at]),...[...SHOWN].sort((a,b)=>D.lines[b][at]-D.lines[a][at]).map(n=>el('div','',key(n),el('b','',signed(D.lines[n][at])),' '+n)));
+  const w=tip.offsetWidth;tip.style.left=Math.max(0,X(at)>W/2?X(at)-w-12:Math.min(X(at)+12,W-w))+'px'};
+ const pick=e=>{const r=svg.getBoundingClientRect();at=Math.max(0,Math.min(N-1,Math.round((e.clientX-r.left-L)/(r.width-L-R)*(N-1))));draw()};
+ const clear=()=>{at=null;draw()};
+ svg.addEventListener('pointermove',pick);svg.addEventListener('pointerdown',pick);svg.addEventListener('pointerleave',clear);svg.addEventListener('blur',clear);
+ svg.addEventListener('keydown',e=>{const m={ArrowLeft:-1,ArrowRight:1}[e.key];if(!m)return;e.preventDefault();at=Math.max(0,Math.min(N-1,(at??N-1)+m));draw()});
+ const watch=new ResizeObserver(draw);watch.observe(svg);
+ return box};
+
+const table=(heads,rows)=>{const h=el('tr');heads.forEach(x=>h.append(el('th','',x)));return el('table','',el('thead','',h),el('tbody','',...rows))};
+const fact=(t,v)=>el('div','',el('dt','',t),el('dd','',v));
+
+const holding=h=>el('li','',
+ el('div','row',el('div','',el('strong','',h.symbol),' ',el('small','',h.name)),el('span','',yen(h.value))),
+ el('div','row sub',el('span','',h.share==null?'最新の株価がありません':'資産の'+h.share+'%'),el('span',tone(h.gain),h.gain==null?'':signed(h.gain,'%',1))),
+ h.plan?fold('買った理由と売る条件',el('p','',h.plan.reason),el('p','sub','買った日 '+h.plan.day+'、予定 '+h.plan.period+'、期待する利益 '+h.plan.expect+'%、自信 '+h.plan.confidence+'%'),el('p','','売る条件：'+h.plan.sell),el('p','','間違いと認める条件：'+h.plan.wrong)):null);
+
+const player=p=>{
+ const calm=p.status==='通常';
+ return el('section','',el('h2','',key(p.name),p.name),el('div','big',yen(p.yen)),
+  el('p',calm?'sub':'warn',(calm?'':'⚠ ')+'状態：'+p.status+(p.detail?'。'+p.detail:'')),
+  el('h3','','最新の判断'),
+  p.view?el('p','',p.view.text):el('p','sub','まだ判断していません。'),
+  p.view?el('small','',p.view.at+'（'+p.view.trigger+'）'):null,
+  p.pending.length?el('p','','約定待ち：'+p.pending.join('、')):null,
+  el('h3','','保有株'),
+  p.holdings.length?el('ul','',...p.holdings.map(holding)):el('p','sub','持っていません。'),
+  el('p','sub','現金は資産の'+p.cash+'%'),
+  p.checks.length?el('h3','','合否の基準（途中経過）'):null,
+  p.checks.length?el('ul','',...p.checks.map(c=>el('li','',el('div','',el('span',c.ok?'up':'down',c.ok?'✓ 達成 ':'✕ 未達 '),c.name),el('small','',c.detail)))):null,
+  el('dl','facts',fact('最大の下落率',p.drawdown.toFixed(2)+'%'),fact('売買コスト',yen(p.fees)),fact('税引き後の参考値',yen(p.tax)),fact('API費用込みの損益',(p.net>0?'+':'')+yen(p.net))))};
+
+const trade=h=>el('li','',el('div','row',el('strong','',h.symbol+' '+h.side),el('span',h.result==='約定'?'':'warn',h.result)),el('div','',h.text),el('small','',h.at+'　'+h.player));
+
+const meter=(v,max,color,mark)=>{const m=el('div','meter'),i=el('i'),u=el('u');i.style.width=Math.max(0,Math.min(100,v/max*100))+'%';i.style.background=color;u.style.left=mark/max*100+'%';m.append(i,u);return m};
+
+if(D.sample)$('flags').append(el('p','flag','見本：架空の会社と数字です'));
+if(D.stopped)$('flags').append(el('p','flag','緊急停止中：すべての売買を止めています'));
+$('meta').append(el('span','',D.season),el('span','','最終実行 '+D.updated),el('span','','仮想のお金による検証で、実際の売買はしていません'));
+if(D.ready){
+ $('title').textContent=D.title;$('note').textContent=D.note;
+ const names=Object.keys(D.lines);
+ main.append(
+  section('開始からの増減',el('div','legend',...SHOWN.map(n=>el('span','',key(n),n))),chart(),
+   fold('日ごとの数字を表で見る',el('div','scroll',table(['日付',...names],D.days.map((d,i)=>el('tr','',el('td','',d),...names.map(n=>el('td','',signed(D.lines[n][i]))))).reverse())))),
+  section('順位',table(['選手','円','増減','平均比'],D.ranking.map((r,i)=>el('tr',r.name.endsWith('Claude')?'me':'',el('td','',i+1+'. ',key(r.name),r.name),el('td','',r.yen.toLocaleString('ja-JP')),el('td',tone(r.pct),signed(r.pct)),el('td','',r.name==='市場平均'?'–':signed(r.diff,''))))),
+   el('small','','平均比は、市場平均との差（ポイント）です。円は開始時の為替で換算しています。ランダムは、同じ時期と割合で、銘柄だけをくじで選んだ選手たちの中央の成績です。')),
+  el('div','two',...D.players.map(player)),
+  section('売買の記録',D.history.length?el('ul','',...D.history.slice(0,8).map(trade)):el('p','sub','まだ売買はありません。'),
+   D.history.length>8?fold('以前の記録を見る',el('ul','',...D.history.slice(8).map(trade))):null));
+ const c=D.cost,g=D.goals,two=el('div','two',section('Claudeの費用',el('div','big',yen(c.yen)),el('p','sub',+c.month.slice(0,4)+'年'+ +c.month.slice(5)+'月の合計'),
+  meter(c.yen,c.limit,c.yen>=c.stop_buy?'var(--down)':'var(--s0)',c.stop_buy),
+  el('small','',yen(c.stop_buy)+'（縦線）で新しく買う判断を止め、'+yen(c.limit)+'でClaudeの呼び出しを止めます。')));
+ if(g)two.append(section(g.year+'年の挑戦目標（参考）',...Object.entries(g.now).map(([n,v])=>el('div','',el('div','row',el('span','',key(n),n),el('strong','',signed(v))),meter(v,g.full,COLOR[n],g.half))),
+  el('small','','縦線が半年の目標 +'+g.half+'%、右端が1年の目標 +'+g.full+'%です。合否とは別で、Claudeには伝えていません。')));
+ main.append(two);
+}
+trouble();
+main.append(el('footer','sub','本人だけが見るための画面です。株価データは再配布できないため、ほかの人に送らないでください。'));
+}
+const STORE='ai-trade-view',$id=id=>document.getElementById(id);
+const read=()=>{try{return JSON.parse(localStorage.getItem(STORE))||{}}catch{return {}}};
+let saved=read(),busy=false;
+const keep=v=>{saved=v;try{localStorage.setItem(STORE,JSON.stringify(v))}catch{}};
+const REASONS={401:'鍵が正しくないか、期限が切れています。新しい鍵を入れてください。',403:'GitHubに断られました。鍵の許可が足りないか、短い時間に何度も読んだためです。',404:'成績が見つかりません。保管場所の名前と、鍵に「Contents：読み取り」の許可があるかを確かめてください。'};
+const get=async(repo,token,path)=>{
+ let r;try{r=await fetch('https://api.github.com/repos/'+repo+'/contents/'+path,{cache:'no-store',headers:{Accept:'application/vnd.github.raw+json',Authorization:'Bearer '+token,'X-GitHub-Api-Version':'2022-11-28'}})}
+ catch{throw Object.assign(new Error('通信できませんでした。電波の状態を確かめてください。'),{code:0})}
+ if(!r.ok)throw Object.assign(new Error(REASONS[r.status]||'GitHubから読めませんでした（'+r.status+'）。少し待って試してください。'),{code:r.status});
+ return r.text()};
+const load=async(repo,token)=>{
+ const folder=(await get(repo,token,'data/current.txt')).trim();
+ if(!/^data\/[\w-]+$/.test(folder))throw new Error('大会の場所を読めませんでした。');
+ // 届いた画面は実行せず、中の数字だけを取り出す
+ const page=new DOMParser().parseFromString(await get(repo,token,folder+'/page.html'),'text/html');
+ return JSON.parse(page.getElementById('data').textContent)};
+const blank={title:$id('title').textContent,note:$id('note').textContent};
+const show=data=>{for(const id of ['flags','meta','main'])$id(id).replaceChildren();for(const id in blank)$id(id).textContent=blank[id];
+ const open=scrollY;render(data);scrollTo(0,open)};
+// 平日は1時間ごとに動く。火〜土（日本時間）に20時間以上止まっていたら知らせる
+const late=data=>{const m=/(\d+)\/(\d+)\/(\d+) (\d+):(\d+)/.exec(data.updated);if(!m)return false;
+ const at=Date.UTC(+m[1],m[2]-1,+m[3],m[4]-9,+m[5]),day=new Date(Date.now()+9*36e5).getUTCDay();return Date.now()-at>20*36e5&&day>=2};
+const state=(text,warn)=>{$id('state').textContent=text;$id('state').className=warn?'warn':''};
+const setup=text=>{$id('setup').hidden=false;$id('bar').hidden=$id('tools').hidden=$id('main').hidden=true;$id('title').textContent='米国株 AI対抗戦';$id('note').textContent='';$id('flags').replaceChildren();$id('meta').replaceChildren();
+ const owner=/^([\w-]+)\.github\.io$/.exec(location.hostname);$id('repo').value=saved.repo||(owner?owner[1]+'/ai-trade':'');$id('problem').textContent=text||''};
+const opened=()=>{$id('setup').hidden=true;$id('bar').hidden=$id('tools').hidden=$id('main').hidden=false;$id('stop').href='https://github.com/'+saved.repo+'/actions/workflows/stop.yml'};
+const refresh=async()=>{
+ if(busy||!saved.token)return;busy=true;$id('reload').disabled=true;state('読み込み中…');
+ const {repo,token}=saved;
+ try{const data=await load(repo,token);if(saved.token!==token)return;keep({repo,token,data,seen:Date.now()});show(data);
+  late(data)?state('⚠ 自動実行が20時間以上止まっています。GitHubの「Actions」を確かめてください。',true):state(new Date().toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'})+' に確認しました。成績は平日の夜から朝に、約1時間ごとに変わります。')}
+ catch(e){if(saved.token!==token)return;if(e.code===401){keep({repo});setup(e.message)}else state('⚠ '+(saved.data?'前回の内容を表示しています。':'')+(e.code===undefined&&!(/大会/.test(e.message))?'成績の形を読み取れませんでした。':e.message),true)}
+ finally{busy=false;$id('reload').disabled=false}};
+$id('form').addEventListener('submit',async e=>{e.preventDefault();
+ const repo=$id('repo').value.trim(),token=$id('token').value.trim(),bad=t=>{$id('problem').textContent=t};
+ if(!/^[\w.-]+\/[\w.-]+$/.test(repo))return bad('保管場所の名前は「利用者名/ai-trade」の形で入れてください。');
+ if(!/^github_pat_\w+$/.test(token))return bad('github_pat_ で始まる、保管場所を1つに絞った鍵だけを使えます。');
+ $id('save').disabled=true;bad('確認しています…');
+ try{const data=await load(repo,token);keep({repo,token,data,seen:Date.now()});$id('token').value='';opened();show(data);state('読み込みました。')}
+ catch(x){bad(x.code===undefined?'成績の形を読み取れませんでした。':x.message)}
+ finally{$id('save').disabled=false}});
+$id('reload').addEventListener('click',refresh);
+$id('forget').addEventListener('click',()=>{if(confirm('この端末から鍵と成績を消しますか？')){localStorage.removeItem(STORE);saved={};setup()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-(saved.seen||0)>6e4)refresh()});
+if(saved.token){opened();if(saved.data)try{show(saved.data)}catch{}refresh()}else setup();
+</script>
+</body>
+</html>
