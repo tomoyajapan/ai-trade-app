@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <title>米国株 AI対抗戦</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-yWvJ8x4xYLNyMivEw2EsbwISzMCveaoa8GQJj2hNJc4='; style-src 'unsafe-inline'; connect-src https://api.github.com; img-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-SMMTkqnNVaAGWcPHDf6wzkI3GcgDs7sFbZ5ze0dAHTI='; style-src 'unsafe-inline'; connect-src https://api.github.com; img-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="AI対抗戦">
@@ -265,7 +265,7 @@ const load=async(repo,token)=>{
 const blank={title:$id('title').textContent,note:$id('note').textContent};
 const show=data=>{const open=scrollY;for(const id of ['flags','meta','main'])$id(id).replaceChildren();for(const id in blank)$id(id).textContent=blank[id];
  render(data);scrollTo(0,open)};
-// 平日は1時間ごとに動く。火〜土（日本時間）に20時間以上止まっていたら知らせる
+// 平日は20分ごとに動く予定で、遅れや抜けもある。火〜土（日本時間）に20時間以上止まっていたら知らせる
 const late=data=>{const m=/(\d+)\/(\d+)\/(\d+) (\d+):(\d+)/.exec(data.updated);if(!m)return false;
  const at=Date.UTC(+m[1],m[2]-1,+m[3],m[4]-9,+m[5]),day=new Date(Date.now()+9*36e5).getUTCDay();return Date.now()-at>20*36e5&&day>=2};
 const state=(text,warn)=>{$id('state').textContent=text;$id('state').className=warn?'warn':''};
@@ -276,7 +276,7 @@ const refresh=async()=>{
  if(busy||!saved.token)return;busy=true;$id('reload').disabled=true;state('読み込み中…');
  const {repo,token}=saved;
  try{const data=await load(repo,token);if(saved.token!==token)return;keep({repo,token,data,seen:Date.now()});show(data);
-  late(data)?state('⚠ 自動実行が20時間以上止まっています。GitHubの「Actions」を確かめてください。',true):state(new Date().toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'})+' に確認しました。成績は平日の夜から朝に、約1時間ごとに変わります。')}
+  late(data)?state('⚠ 自動実行が20時間以上止まっています。GitHubの「Actions」を確かめてください。',true):state(new Date().toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'})+' に確認しました。成績は平日の夜から朝に変わります。')}
  catch(e){if(saved.token!==token)return;if(e.code===401){keep({repo});setup(e.message)}else state('⚠ '+(saved.data?'前回の内容を表示しています。':'')+(e.code===undefined&&!(/大会/.test(e.message))?'成績の形を読み取れませんでした。':e.message),true)}
  finally{busy=false;$id('reload').disabled=false}};
 $id('form').addEventListener('submit',async e=>{e.preventDefault();
